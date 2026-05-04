@@ -1,0 +1,67 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  password  String
+  createdAt DateTime  @default(now())
+  expenses  Expense[]
+  incomes   Income[]
+  budgets   Budget[]
+  tags      Tag[]
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  title     String
+  amount    Float
+  dueDate   DateTime
+  paid      Boolean  @default(false)
+  tagId     String?
+  tag       Tag?     @relation(fields: [tagId], references: [id], onDelete: SetNull)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Income {
+  id        String   @id @default(cuid())
+  title     String
+  amount    Float
+  date      DateTime
+  tagId     String?
+  tag       Tag?     @relation(fields: [tagId], references: [id], onDelete: SetNull)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Budget {
+  id               String  @id @default(cuid())
+  monthlyLimit     Float
+  userId           String
+  user             User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month            Int
+  year             Int
+  isManualOverride Boolean @default(false)
+
+  @@unique([userId, month, year])
+}
+
+model Tag {
+  id       String    @id @default(cuid())
+  name     String
+  color    String
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenses Expense[]
+  incomes  Income[]
+}
